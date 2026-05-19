@@ -16,7 +16,7 @@ import {
   Moon,
   Compass,
   Timer,
-  Alarm,
+  AlarmClock,
   Calendar,
   CloudSun,
   Music,
@@ -40,7 +40,7 @@ import {
 const installedApps = [
   { id: "1", name: "心率", icon: Heart, color: "bg-rose-500", size: "2.1MB", category: "健康" },
   { id: "2", name: "天气", icon: CloudSun, color: "bg-blue-500", size: "3.2MB", category: "工具" },
-  { id: "3", name: "闹钟", icon: Alarm, color: "bg-orange-500", size: "1.5MB", category: "工具" },
+  { id: "3", name: "闹钟", icon: AlarmClock, color: "bg-orange-500", size: "1.5MB", category: "工具" },
   { id: "4", name: "计时器", icon: Timer, color: "bg-green-500", size: "1.2MB", category: "工具" },
   { id: "5", name: "音乐", icon: Music, color: "bg-purple-500", size: "4.5MB", category: "娱乐" },
   { id: "6", name: "指南针", icon: Compass, color: "bg-teal-500", size: "1.8MB", category: "工具" },
