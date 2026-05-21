@@ -15,11 +15,13 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/contexts/auth-context"
 
 type LoginMethod = "phone" | "email" | "password"
 
 export default function LoginPage() {
   const router = useRouter()
+  const { login } = useAuth()
   const [method, setMethod] = useState<LoginMethod>("phone")
   const [phone, setPhone] = useState("")
   const [email, setEmail] = useState("")
@@ -48,6 +50,14 @@ export default function LoginPage() {
     if (!agreed) return
     setIsLoading(true)
     setTimeout(() => {
+      // 模拟登录成功
+      login({
+        id: "user-001",
+        name: "张小明",
+        avatar: null,
+        level: "健康达人 Lv.8",
+        memberSince: "2023年3月"
+      })
       router.push("/")
     }, 1500)
   }

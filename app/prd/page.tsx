@@ -247,6 +247,126 @@ const features = [
       "系统自动识别并翻译",
       "显示翻译结果并可朗读"
     ]
+  },
+  {
+    id: "13",
+    name: "发现页",
+    description: "内容发现中心，汇聚健康知识、运动教程、活动挑战、视频课程等精选内容，支持社区互动。",
+    screenshot: "/prd-screenshots/13-discover.png",
+    rules: [
+      "内容分类包括：推荐、健康知识、运动教程、营养饮食、睡眠改善、冥想放松",
+      "热门活动展示参与人数、截止日期和奖品信息",
+      "视频课程支持在线观看和收藏",
+      "社区群组支持加入和互动",
+      "文章支持点赞、评论、收藏和分享"
+    ],
+    flowSteps: [
+      "进入发现页面",
+      "浏览推荐内容或选择分类",
+      "点击活动卡片查看详情并参与",
+      "观看视频课程学习",
+      "加入社区群组交流"
+    ]
+  },
+  {
+    id: "14",
+    name: "商城",
+    description: "智能设备及配件商城，提供产品浏览、限时秒杀、热销推荐等购物功能。",
+    screenshot: "/prd-screenshots/14-shop.png",
+    rules: [
+      "商品分类：全部、智能手表、智能手环、无线耳机、智能秤、配件",
+      "限时秒杀倒计时显示，库存百分比实时更新",
+      "商品展示价格、原价、评分和评论数",
+      "支持商品收藏和加入购物车",
+      "服务承诺：顺丰包邮、正品保证、7天退换、会员折扣"
+    ],
+    flowSteps: [
+      "进入商城首页",
+      "浏览banner活动或选择分类",
+      "查看限时秒杀商品",
+      "浏览热销推荐商品",
+      "点击商品进入详情购买"
+    ]
+  },
+  {
+    id: "15",
+    name: "累计天数统计",
+    description: "展示用户累计使用天数、连续使用记录、月度统计图表和里程碑成就。",
+    screenshot: "/prd-screenshots/15-stats-days.png",
+    rules: [
+      "显示累计使用总天数",
+      "当前连续天数和最长连续天数分别展示",
+      "月度柱状图展示每月使用天数",
+      "里程碑包括：一周、一月、百日、全年、五百天",
+      "达成的里程碑显示达成日期"
+    ],
+    flowSteps: [
+      "从个人中心点击累计天数",
+      "查看总天数和连续记录",
+      "浏览月度统计图表",
+      "查看已达成和待达成里程碑"
+    ]
+  },
+  {
+    id: "16",
+    name: "累计步数统计",
+    description: "展示用户累计步数、行走距离、消耗热量，以及每周步数趋势和个人记录。",
+    screenshot: "/prd-screenshots/16-stats-steps.png",
+    rules: [
+      "累计步数以万步为单位显示",
+      "累计公里数和累计千卡同步显示",
+      "本周步数柱状图区分达标/未达标",
+      "目标完成百分比可视化展示",
+      "个人记录包括：单日最高、单周最高、单月最高"
+    ],
+    flowSteps: [
+      "从个人中心点击累计步数",
+      "查看总步数和延伸数据",
+      "浏览本周每日步数图表",
+      "查看目标完成进度",
+      "查看个人历史记录"
+    ]
+  },
+  {
+    id: "17",
+    name: "成就系统",
+    description: "游戏化成就系统，包含多个成就类别，支持等级升级和成就点数积累。",
+    screenshot: "/prd-screenshots/17-stats-achievements.png",
+    rules: [
+      "成就分类：步数达人、坚持不懈、运动健将、睡眠管家、健康守护",
+      "每个成就有对应点数奖励",
+      "等级系统根据累计点数升级",
+      "未解锁成就显示完成进度",
+      "稀有成就需完成特定隐藏条件"
+    ],
+    flowSteps: [
+      "从个人中心点击获得成就",
+      "查看当前等级和总点数",
+      "浏览各分类成就列表",
+      "查看已解锁和待解锁成就",
+      "了解下一等级所需点数"
+    ]
+  },
+  {
+    id: "18",
+    name: "未登录状态交互",
+    description: "未登录用户的功能限制和引导登录的交互设计，保证基本功能可用的同时引导用户登录。",
+    screenshot: "/prd-screenshots/18-profile-updated.png",
+    rules: [
+      "未登录时个人中心显示登录/注册按钮",
+      "统计数据显示为占位符'--'",
+      "需登录功能标注'需登录'标签",
+      "点击需登录功能弹出登录提示弹窗",
+      "设备管理、通知设置等基础功能无需登录可用",
+      "连接三方、数据报告、健康档案等核心功能需登录"
+    ],
+    flowSteps: [
+      "未登录用户进入个人中心",
+      "查看基本信息提示登录",
+      "点击需登录功能",
+      "弹出登录提示弹窗",
+      "选择登录或取消继续浏览"
+    ]
   }
 ]
 
@@ -387,12 +507,12 @@ export default function PRDPage() {
                 <div className="text-sm text-gray-500">核心功能</div>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
-                <div className="text-2xl font-bold text-green-600">4</div>
-                <div className="text-sm text-gray-500">设备类型</div>
+                <div className="text-2xl font-bold text-green-600">5</div>
+                <div className="text-sm text-gray-500">主导航TAB</div>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
-                <div className="text-2xl font-bold text-purple-600">3</div>
-                <div className="text-sm text-gray-500">主导航</div>
+                <div className="text-2xl font-bold text-purple-600">4</div>
+                <div className="text-sm text-gray-500">设备类型</div>
               </div>
             </div>
           </CardContent>
