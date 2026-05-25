@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Download, FileText, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react"
 import Image from "next/image"
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType } from "docx"
+import { saveAs } from "file-saver"
 
 // PRD 功能数据 - 包含异常场景
 const features = [
@@ -27,13 +29,7 @@ const features = [
       "设备电量低于20%时：设备卡片电量文字变红，推送低电量提醒",
       "设备离线超过24小时：显示\"设备长时间未连接\"警告，建议重新配对"
     ],
-    flowSteps: [
-      "用户打开应用",
-      "系统检查网络和蓝牙状态",
-      "加载已连接设备列表",
-      "显示设备卡片和状态",
-      "用户可点击设备卡片进入详情"
-    ]
+    flowSteps: ["用户打开应用", "系统检查网络和蓝牙状态", "加载已连接设备列表", "显示设备卡片和状态", "用户可点击设备卡片进入详情"]
   },
   {
     id: "2",
@@ -54,13 +50,7 @@ const features = [
       "设备固件过旧：设备卡片显示\"固件更新\"徽章，点击进入固件升级流程",
       "设备配对失败：弹窗显示失败原因，提供重试和帮助链接"
     ],
-    flowSteps: [
-      "进入设备管理页面",
-      "系统检测蓝牙状态",
-      "自动扫描附近设备",
-      "展示设备分类和列表",
-      "用户可搜索或筛选设备"
-    ]
+    flowSteps: ["进入设备管理页面", "系统检测蓝牙状态", "自动扫描附近设备", "展示设备分类和列表", "用户可搜索或筛选设备"]
   },
   {
     id: "3",
@@ -81,13 +71,7 @@ const features = [
       "设备存储空间不足：显示存储警告，提供清理建议",
       "功能不支持：不支持的功能按钮灰显，点击提示\"当前设备不支持此功能\""
     ],
-    flowSteps: [
-      "从设备列表点击设备",
-      "加载设备详细信息",
-      "显示设备状态和电量",
-      "用户可使用快捷控制",
-      "点击功能入口进入子页面"
-    ]
+    flowSteps: ["从设备列表点击设备", "加载设备详细信息", "显示设备状态和电量", "用户可使用快捷控制", "点击功能入口进入子页面"]
   },
   {
     id: "4",
@@ -108,13 +92,7 @@ const features = [
       "表盘不兼容：显示\"不支持当前设备\"，按钮禁用",
       "同步超时：显示\"同步超时，请靠近设备重试\"，保持蓝牙连接状态"
     ],
-    flowSteps: [
-      "进入表盘市场",
-      "浏览或搜索表盘",
-      "选择喜欢的表盘预览",
-      "点击安装按钮",
-      "表盘自动同步到手表"
-    ]
+    flowSteps: ["进入表盘市场", "浏览或搜索表盘", "选择喜欢的表盘预览", "点击安装按钮", "表盘自动同步到手表"]
   },
   {
     id: "5",
@@ -135,13 +113,7 @@ const features = [
       "存储空间不足：新应用安装按钮禁用，提示\"存储空间不足，请卸载部分应用\"",
       "应用商店加载失败：显示加载失败页面，提供刷新按钮和离线提示"
     ],
-    flowSteps: [
-      "进入应用管理页面",
-      "查看已安装应用列表",
-      "切换到应用商店浏览",
-      "下载或卸载应用",
-      "应用自动同步到设备"
-    ]
+    flowSteps: ["进入应用管理页面", "查看已安装应用列表", "切换到应用商店浏览", "下载或卸载应用", "应用自动同步到设备"]
   },
   {
     id: "6",
@@ -162,13 +134,7 @@ const features = [
       "运动中设备断开：自动暂停记录，提示\"设备断开，运动已暂停\"，支持手动继续或结束",
       "运动数据异常：检测到异常数据（如心率>200）标记为\"数据可能不准确\""
     ],
-    flowSteps: [
-      "进入运动页面",
-      "选择运动类型",
-      "点击开始运动",
-      "运动中实时记录数据",
-      "结束运动查看统计"
-    ]
+    flowSteps: ["进入运动页面", "选择运动类型", "点击开始运动", "运动中实时记录数据", "结束运动查看统计"]
   },
   {
     id: "7",
@@ -190,13 +156,7 @@ const features = [
       "会员过期：相关会员功能入口显示\"已过期\"，点击进入续费页面",
       "账号异常：显示安全提示，建议修改密码或联系客服"
     ],
-    flowSteps: [
-      "进入个人中心",
-      "查看个人统计数据",
-      "编辑健康目标",
-      "查看健康报告",
-      "管理账号设置"
-    ]
+    flowSteps: ["进入个人中心", "查看个人统计数据", "编辑健康目标", "查看健康报告", "管理账号设置"]
   },
   {
     id: "8",
@@ -217,13 +177,7 @@ const features = [
       "数据同步冲突：当本地和云端数据不一致时，提示用户选择保留哪份数据",
       "隐私数据导出：需二次验证身份，支持导出健康报告PDF"
     ],
-    flowSteps: [
-      "进入健康档案",
-      "查看BMI和基本信息",
-      "点击编辑按钮修改",
-      "记录健康状况变化",
-      "查看健康趋势分析"
-    ]
+    flowSteps: ["进入健康档案", "查看BMI和基本信息", "点击编辑按钮修改", "记录健康状况变化", "查看健康趋势分析"]
   },
   {
     id: "9",
@@ -244,13 +198,7 @@ const features = [
       "配对PIN码错误：提示\"配对码错误，请重试\"，提供查看配对码帮助",
       "设备已被其他账号绑定：提示\"设备已绑定其他账号\"，提供解绑指引或联系客服"
     ],
-    flowSteps: [
-      "点击添加设备按钮",
-      "系统开启蓝牙扫描",
-      "发现附近设备并展示",
-      "用户选择设备点击连接",
-      "完成配对进入设备详情"
-    ]
+    flowSteps: ["点击添加设备按钮", "系统开启蓝牙扫描", "发现附近设备并展示", "用户选择设备点击连接", "完成配对进入设备详情"]
   },
   {
     id: "10",
@@ -273,13 +221,7 @@ const features = [
       "第三方授权取消：返回登录页，不显示错误提示",
       "网络超时：显示\"网络连接超时，请检查网络后重试\""
     ],
-    flowSteps: [
-      "打开应用进入登录页",
-      "选择登录方式",
-      "输入账号信息",
-      "验证身份",
-      "登录成功进入首页"
-    ]
+    flowSteps: ["打开应用进入登录页", "选择登录方式", "输入账号信息", "验证身份", "登录成功进入首页"]
   },
   {
     id: "11",
@@ -300,13 +242,7 @@ const features = [
       "消息同步延迟：显示\"同步中...\"，完成后自动刷新列表",
       "删除消息失败：Toast提示\"删除失败，请重试\""
     ],
-    flowSteps: [
-      "点击通知图标进入",
-      "查看未读消息列表",
-      "切换分类筛选消息",
-      "点击消息查看详情",
-      "处理或删除消息"
-    ]
+    flowSteps: ["点击通知图标进入", "查看未读消息列表", "切换分类筛选消息", "点击消息查看详情", "处理或删除消息"]
   },
   {
     id: "12",
@@ -327,13 +263,7 @@ const features = [
       "不支持的语言对：提示\"暂不支持该语言对翻译\"",
       "麦克风权限未授权：弹窗引导开启麦克风权限"
     ],
-    flowSteps: [
-      "进入翻译功能",
-      "选择源语言和目标语言",
-      "点击麦克风开始说话",
-      "系统自动识别并翻译",
-      "显示翻译结果并可朗读"
-    ]
+    flowSteps: ["进入翻译功能", "选择源语言和目标语言", "点击麦克风开始说话", "系统自动识别并翻译", "显示翻译结果并可朗读"]
   },
   {
     id: "13",
@@ -354,13 +284,7 @@ const features = [
       "视频播放失败：显示播放错误提示，提供重试和切换清晰度选项",
       "评论发送失败：Toast提示\"发送失败\"，保留草稿可重试"
     ],
-    flowSteps: [
-      "进入发现页面",
-      "浏览推荐内容或选择分类",
-      "点击活动卡片查看详情并参与",
-      "观看视频课程学习",
-      "加入社区群组交流"
-    ]
+    flowSteps: ["进入发现页面", "浏览推荐内容或选择分类", "点击活动卡片查看详情并参与", "观看视频课程学习", "加入社区群组交流"]
   },
   {
     id: "14",
@@ -382,13 +306,7 @@ const features = [
       "收藏失败：Toast提示失败原因（如未登录、网络错误）",
       "商品下架：详情页显示\"商品已下架\"，推荐相似商品"
     ],
-    flowSteps: [
-      "进入商城首页",
-      "浏览banner活动或选择分类",
-      "查看限时秒杀商品",
-      "浏览热销推荐商品",
-      "点击商品进入详情购买"
-    ]
+    flowSteps: ["进入商城首页", "浏览banner活动或选择分类", "查看限时秒杀商品", "浏览热销推荐商品", "点击商品进入详情购买"]
   },
   {
     id: "15",
@@ -409,12 +327,7 @@ const features = [
       "数据同步中：显示骨架屏加载动画",
       "历史数据缺失：图表缺失月份显示灰色，hover提示\"暂无数据\""
     ],
-    flowSteps: [
-      "从个人中心点击累计天数",
-      "查看总天数和连续记录",
-      "浏览月度统计图表",
-      "查看已达成和待达成里程碑"
-    ]
+    flowSteps: ["从个人中心点击累计天数", "查看总天数和连续记录", "浏览月度统计图表", "查看已达成和待达成里程碑"]
   },
   {
     id: "16",
@@ -435,13 +348,7 @@ const features = [
       "目标未设置：目标完成区域显示\"请先设置每日步数目标\"",
       "数据计算中：统计数字显示加载动画"
     ],
-    flowSteps: [
-      "从个人中心点击累计步数",
-      "查看总步数和延伸数据",
-      "浏览本周每日步数图表",
-      "查看目标完成进度",
-      "查看个人历史记录"
-    ]
+    flowSteps: ["从个人中心点击累计步数", "查看总步数和延伸数据", "浏览本周每日步数图表", "查看目标完成进度", "查看个人历史记录"]
   },
   {
     id: "17",
@@ -462,13 +369,7 @@ const features = [
       "等级计算错误：显示提示\"点数正在校准中\"",
       "隐藏成就：未达成时显示\"???\"，达成后揭示具体内容"
     ],
-    flowSteps: [
-      "从个人中心点击获得成就",
-      "查看当前等级和总点数",
-      "浏览各分类成就列表",
-      "查看已解锁和待解锁成就",
-      "了解下一等级所需点数"
-    ]
+    flowSteps: ["从个人中心点击获得成就", "查看当前等级和总点数", "浏览各分类成就列表", "查看已解锁和待解锁成就", "了解下一等级所需点数"]
   },
   {
     id: "18",
@@ -490,13 +391,7 @@ const features = [
       "会话过期：自动跳转登录页，提示\"登录已过期，请重新登录\"",
       "多端登录冲突：提示\"您的账号已在其他设备登录\"，可选择踢出其他设备"
     ],
-    flowSteps: [
-      "未登录用户进入个人中心",
-      "查看基本信息提示登录",
-      "点击需登录功能",
-      "弹出登录提示弹窗",
-      "选择登录或取消继续浏览"
-    ]
+    flowSteps: ["未登录用户进入个人中心", "查看基本信息提示登录", "点击需登录功能", "弹出登录提示弹窗", "选择登录或取消继续浏览"]
   },
   {
     id: "19",
@@ -518,13 +413,7 @@ const features = [
       "连接过期：显示\"授权已过期\"，需重新授权",
       "三方服务不可用：显示\"XXX服务暂时不可用，请稍后重试\""
     ],
-    flowSteps: [
-      "进入连接三方设置",
-      "选择要连接的应用",
-      "扫码或登录授权",
-      "设置同步选项",
-      "完成连接开始同步"
-    ]
+    flowSteps: ["进入连接三方设置", "选择要连接的应用", "扫码或登录授权", "设置同步选项", "完成连接开始同步"]
   }
 ]
 
@@ -538,114 +427,189 @@ export default function PRDPage() {
     )
   }
 
-  const generatePDF = async () => {
+  const generateWordDocument = async () => {
     setIsGenerating(true)
     
     try {
-      // 使用 HTML 转 PDF 的方式，调用服务端 API
-      const response = await fetch('/api/generate-prd-pdf', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ features })
-      })
+      const children: (Paragraph | Table)[] = []
       
-      if (response.ok) {
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = '健康助手PRD文档.pdf'
-        a.click()
-        window.URL.revokeObjectURL(url)
-      } else {
-        // 降级方案：生成 HTML 文件下载
-        generateHTMLDownload()
-      }
-    } catch {
-      // 降级方案
-      generateHTMLDownload()
+      // 标题
+      children.push(
+        new Paragraph({
+          text: "健康助手 PRD 产品需求文档",
+          heading: HeadingLevel.TITLE,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        })
+      )
+      
+      // 生成时间
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: `生成时间: ${new Date().toLocaleString('zh-CN')}`,
+              color: "666666",
+              size: 20
+            })
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        })
+      )
+
+      // 目录
+      children.push(
+        new Paragraph({
+          text: "目录",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        })
+      )
+      
+      features.forEach((feature, index) => {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({ text: `${index + 1}. ${feature.name}`, size: 22 })
+            ],
+            spacing: { after: 100 }
+          })
+        )
+      })
+
+      // 分割线
+      children.push(
+        new Paragraph({
+          text: "",
+          border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "CCCCCC" } },
+          spacing: { before: 400, after: 400 }
+        })
+      )
+
+      // 每个功能模块
+      features.forEach((feature, index) => {
+        // 功能标题
+        children.push(
+          new Paragraph({
+            text: `${index + 1}. ${feature.name}`,
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 600, after: 200 }
+          })
+        )
+
+        // 功能介绍
+        children.push(
+          new Paragraph({
+            text: "功能介绍",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 300, after: 100 }
+          })
+        )
+        children.push(
+          new Paragraph({
+            children: [new TextRun({ text: feature.description, size: 22 })],
+            spacing: { after: 200 }
+          })
+        )
+
+        // 用户流程
+        children.push(
+          new Paragraph({
+            text: "用户流程",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 300, after: 100 }
+          })
+        )
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({ 
+                text: feature.flowSteps.join("  ->  "), 
+                size: 22,
+                color: "1e40af"
+              })
+            ],
+            spacing: { after: 200 }
+          })
+        )
+
+        // 业务规则
+        children.push(
+          new Paragraph({
+            text: "业务规则",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 300, after: 100 }
+          })
+        )
+        feature.rules.forEach(rule => {
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "  ", size: 22, color: "22c55e" }),
+                new TextRun({ text: rule, size: 22 })
+              ],
+              spacing: { after: 80 }
+            })
+          )
+        })
+
+        // 异常场景处理
+        children.push(
+          new Paragraph({
+            text: "异常场景处理",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 300, after: 100 }
+          })
+        )
+        feature.exceptions.forEach(exception => {
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: "  ", size: 22, color: "f59e0b" }),
+                new TextRun({ text: exception, size: 22 })
+              ],
+              spacing: { after: 80 }
+            })
+          )
+        })
+
+        // 分割线
+        children.push(
+          new Paragraph({
+            text: "",
+            border: { bottom: { style: BorderStyle.SINGLE, size: 1, color: "EEEEEE" } },
+            spacing: { before: 300, after: 100 }
+          })
+        )
+      })
+
+      // 文档结束
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: "--- 文档结束 ---", color: "999999", size: 20 })
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 600 }
+        })
+      )
+
+      const doc = new Document({
+        sections: [{
+          properties: {},
+          children: children
+        }]
+      })
+
+      const blob = await Packer.toBlob(doc)
+      saveAs(blob, "健康助手PRD文档.docx")
+    } catch (error) {
+      console.error("生成文档失败:", error)
+      alert("生成文档失败，请重试")
     } finally {
       setIsGenerating(false)
     }
-  }
-
-  const generateHTMLDownload = () => {
-    const htmlContent = `
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <title>健康助手 PRD 产品需求文档</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; line-height: 1.6; color: #333; }
-    h1 { text-align: center; color: #1a1a1a; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; }
-    h2 { color: #3b82f6; margin-top: 40px; padding: 10px; background: #eff6ff; border-radius: 8px; }
-    h3 { color: #1e40af; margin-top: 20px; }
-    h4 { color: #374151; margin-top: 15px; font-size: 14px; }
-    .feature { page-break-inside: avoid; margin-bottom: 40px; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; }
-    .description { background: #f9fafb; padding: 15px; border-radius: 8px; margin: 10px 0; }
-    ul { padding-left: 20px; }
-    li { margin: 8px 0; }
-    .rules li { background: #f0fdf4; padding: 8px 12px; border-radius: 6px; list-style: none; margin: 6px 0; }
-    .rules li::before { content: "✓ "; color: #22c55e; font-weight: bold; }
-    .exceptions li { background: #fef3c7; padding: 8px 12px; border-radius: 6px; list-style: none; margin: 6px 0; }
-    .exceptions li::before { content: "⚠ "; color: #f59e0b; }
-    .flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-    .flow-step { background: #dbeafe; color: #1e40af; padding: 8px 16px; border-radius: 20px; font-size: 14px; }
-    .flow-arrow { color: #9ca3af; line-height: 36px; }
-    .toc { background: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0; }
-    .toc ul { columns: 2; }
-    .meta { text-align: center; color: #6b7280; margin: 20px 0; }
-    @media print { .feature { page-break-inside: avoid; } }
-  </style>
-</head>
-<body>
-  <h1>健康助手 PRD</h1>
-  <p class="meta">产品需求文档 | 生成时间: ${new Date().toLocaleString('zh-CN')}</p>
-  
-  <div class="toc">
-    <h3>目录</h3>
-    <ul>
-      ${features.map((f, i) => `<li>${i + 1}. ${f.name}</li>`).join('\n      ')}
-    </ul>
-  </div>
-
-  ${features.map((feature, index) => `
-  <div class="feature">
-    <h2>${index + 1}. ${feature.name}</h2>
-    
-    <h4>功能介绍</h4>
-    <div class="description">${feature.description}</div>
-    
-    <h4>用户流程</h4>
-    <div class="flow">
-      ${feature.flowSteps.map((step, i) => `<span class="flow-step">${step}</span>${i < feature.flowSteps.length - 1 ? '<span class="flow-arrow">→</span>' : ''}`).join('\n      ')}
-    </div>
-    
-    <h4>业务规则</h4>
-    <ul class="rules">
-      ${feature.rules.map(rule => `<li>${rule}</li>`).join('\n      ')}
-    </ul>
-    
-    <h4>异常场景处理</h4>
-    <ul class="exceptions">
-      ${feature.exceptions.map(ex => `<li>${ex}</li>`).join('\n      ')}
-    </ul>
-  </div>
-  `).join('\n')}
-
-  <p class="meta">--- 文档结束 ---</p>
-</body>
-</html>
-    `
-    
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = '健康助手PRD文档.html'
-    a.click()
-    window.URL.revokeObjectURL(url)
   }
 
   return (
@@ -661,9 +625,9 @@ export default function PRDPage() {
                 <p className="text-sm text-gray-500">产品需求文档 v2.0</p>
               </div>
             </div>
-            <Button onClick={generatePDF} disabled={isGenerating}>
+            <Button onClick={generateWordDocument} disabled={isGenerating}>
               <Download className="w-4 h-4 mr-2" />
-              {isGenerating ? "生成中..." : "下载文档"}
+              {isGenerating ? "生成中..." : "下载Word"}
             </Button>
           </div>
         </div>
@@ -723,34 +687,34 @@ export default function PRDPage() {
                 {/* 功能介绍 */}
                 <div>
                   <h4 className="text-sm font-medium text-gray-500 mb-2">功能介绍</h4>
-                  <p className="text-gray-700">{feature.description}</p>
+                  <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">{feature.description}</p>
                 </div>
 
                 {/* 截图 */}
                 <div>
                   <h4 className="text-sm font-medium text-gray-500 mb-2">界面截图</h4>
-                  <div className="bg-gray-100 rounded-lg p-4 flex justify-center">
-                    <Image
-                      src={feature.screenshot}
+                  <div className="bg-gray-100 rounded-lg overflow-hidden flex justify-center">
+                    <Image 
+                      src={feature.screenshot} 
                       alt={feature.name}
                       width={200}
                       height={400}
-                      className="rounded-lg shadow-lg"
+                      className="object-contain"
                     />
                   </div>
                 </div>
 
-                {/* 流程图 */}
+                {/* 用户流程 */}
                 <div>
                   <h4 className="text-sm font-medium text-gray-500 mb-2">用户流程</h4>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex flex-wrap items-center gap-2">
                     {feature.flowSteps.map((step, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <div className="bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm">
+                      <div key={i} className="flex items-center">
+                        <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
                           {step}
-                        </div>
+                        </span>
                         {i < feature.flowSteps.length - 1 && (
-                          <span className="text-gray-400">→</span>
+                          <span className="mx-1 text-gray-400">→</span>
                         )}
                       </div>
                     ))}
@@ -762,17 +726,15 @@ export default function PRDPage() {
                   <h4 className="text-sm font-medium text-gray-500 mb-2">业务规则</h4>
                   <ul className="space-y-2">
                     {feature.rules.map((rule, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                        <span className="w-5 h-5 rounded-full bg-green-100 text-green-600 flex items-center justify-center flex-shrink-0 text-xs font-medium">
-                          {i + 1}
-                        </span>
-                        {rule}
+                      <li key={i} className="flex items-start gap-2 bg-green-50 p-2 rounded-lg">
+                        <span className="text-green-500 mt-0.5">✓</span>
+                        <span className="text-gray-700 text-sm">{rule}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* 异常场景 */}
+                {/* 异常场景处理 */}
                 <div>
                   <h4 className="text-sm font-medium text-gray-500 mb-2 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -780,11 +742,9 @@ export default function PRDPage() {
                   </h4>
                   <ul className="space-y-2">
                     {feature.exceptions.map((exception, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-gray-700 bg-amber-50 p-3 rounded-lg">
-                        <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0 text-xs font-medium">
-                          !
-                        </span>
-                        {exception}
+                      <li key={i} className="flex items-start gap-2 bg-amber-50 p-2 rounded-lg">
+                        <span className="text-amber-500 mt-0.5">⚠</span>
+                        <span className="text-gray-700 text-sm">{exception}</span>
                       </li>
                     ))}
                   </ul>
