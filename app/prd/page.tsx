@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Download, FileText, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react"
 import Image from "next/image"
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType } from "docx"
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle, Table, TableRow, TableCell, WidthType, ImageRun } from "docx"
 import { saveAs } from "file-saver"
 
 // PRD 功能数据 - 包含异常场景
@@ -274,7 +274,7 @@ const features = [
       "内容分类包括：推荐、健康知识、运动教程、营养饮食、睡眠改善、冥想放松",
       "热门活动展示参与人数、截止日期和奖品信息",
       "视频课程支持在线观看和收藏",
-      "社区群组支持加入和互动",
+      "社区群组支持���入和互动",
       "文章支持点赞、评论、收藏和分享"
     ],
     exceptions: [
@@ -433,6 +433,17 @@ export default function PRDPage() {
     try {
       const children: (Paragraph | Table)[] = []
       
+      // 辅助函数：获取截图并转换为 ArrayBuffer
+      const fetchImageAsArrayBuffer = async (url: string): Promise<ArrayBuffer | null> => {
+        try {
+          const response = await fetch(url)
+          if (!response.ok) return null
+          return await response.arrayBuffer()
+        } catch {
+          return null
+        }
+      }
+      
       // 标题
       children.push(
         new Paragraph({
@@ -488,7 +499,9 @@ export default function PRDPage() {
       )
 
       // 每个功能模块
-      features.forEach((feature, index) => {
+      for (let index = 0; index < features.length; index++) {
+        const feature = features[index]
+        
         // 功能标题
         children.push(
           new Paragraph({
@@ -513,7 +526,45 @@ export default function PRDPage() {
           })
         )
 
-        // 用户流程
+        // 截图
+        children.push(
+          new Paragraph({
+            text: "界面截图",
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 300, after: 100 }
+          })
+        )
+        
+        // 获取截图
+        const imageBuffer = await fetchImageAsArrayBuffer(feature.screenshot)
+        if (imageBuffer) {
+          children.push(
+            new Paragraph({
+              children: [
+                new ImageRun({
+                  data: imageBuffer,
+                  transformation: {
+                    width: 180,
+                    height: 390
+                  },
+                  type: "png"
+                })
+              ],
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 200 }
+            })
+          )
+        } else {
+          children.push(
+            new Paragraph({
+              children: [new TextRun({ text: `[截图: ${feature.screenshot}]`, size: 20, color: "999999", italics: true })],
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 200 }
+            })
+          )
+        }
+
+        // 用户流程（流转链路图）
         children.push(
           new Paragraph({
             text: "用户流程",
@@ -521,16 +572,49 @@ export default function PRDPage() {
             spacing: { before: 300, after: 100 }
           })
         )
+        
+        // 创建流程表格作为流转链路图
+        const flowCells = feature.flowSteps.map((step, i) => {
+          const cellChildren = [
+            new Paragraph({
+              children: [
+                new TextRun({ text: `${i + 1}`, bold: true, size: 20, color: "FFFFFF" })
+              ],
+              alignment: AlignmentType.CENTER
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({ text: step, size: 18 })
+              ],
+              alignment: AlignmentType.CENTER
+            })
+          ]
+          return new TableCell({
+            children: cellChildren,
+            shading: { fill: i === 0 ? "3b82f6" : i === feature.flowSteps.length - 1 ? "22c55e" : "60a5fa" },
+            width: { size: 100 / feature.flowSteps.length, type: WidthType.PERCENTAGE }
+          })
+        })
+        
+        children.push(
+          new Table({
+            rows: [new TableRow({ children: flowCells })],
+            width: { size: 100, type: WidthType.PERCENTAGE }
+          })
+        )
+        
+        // 流程箭头说明
         children.push(
           new Paragraph({
             children: [
               new TextRun({ 
-                text: feature.flowSteps.join("  ->  "), 
-                size: 22,
+                text: feature.flowSteps.join("  →  "), 
+                size: 20,
                 color: "1e40af"
               })
             ],
-            spacing: { after: 200 }
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 100, after: 200 }
           })
         )
 
@@ -542,11 +626,11 @@ export default function PRDPage() {
             spacing: { before: 300, after: 100 }
           })
         )
-        feature.rules.forEach(rule => {
+        feature.rules.forEach((rule, i) => {
           children.push(
             new Paragraph({
               children: [
-                new TextRun({ text: "  ", size: 22, color: "22c55e" }),
+                new TextRun({ text: `${i + 1}. `, bold: true, size: 22, color: "22c55e" }),
                 new TextRun({ text: rule, size: 22 })
               ],
               spacing: { after: 80 }
@@ -562,11 +646,11 @@ export default function PRDPage() {
             spacing: { before: 300, after: 100 }
           })
         )
-        feature.exceptions.forEach(exception => {
+        feature.exceptions.forEach((exception, i) => {
           children.push(
             new Paragraph({
               children: [
-                new TextRun({ text: "  ", size: 22, color: "f59e0b" }),
+                new TextRun({ text: `${i + 1}. `, bold: true, size: 22, color: "f59e0b" }),
                 new TextRun({ text: exception, size: 22 })
               ],
               spacing: { after: 80 }
@@ -582,7 +666,7 @@ export default function PRDPage() {
             spacing: { before: 300, after: 100 }
           })
         )
-      })
+      }
 
       // 文档结束
       children.push(
