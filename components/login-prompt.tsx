@@ -3,19 +3,59 @@
 import { User, LogIn } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import Link from "next/link"
 
 interface LoginPromptProps {
   title?: string
   description?: string
   showCard?: boolean
+  // 弹窗模式
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export function LoginPrompt({ 
   title = "登录后查看更多内容",
   description = "登录后可以同步数据、管理设备、参与活动等",
-  showCard = true
+  showCard = true,
+  open,
+  onOpenChange,
 }: LoginPromptProps) {
+  // 弹窗模式
+  if (open !== undefined && onOpenChange) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-sm rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-center">{title}</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center text-center py-4">
+            <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <LogIn className="h-8 w-8 text-primary" />
+            </div>
+            <p className="text-sm text-muted-foreground mb-6 max-w-xs">
+              {description}
+            </p>
+            <div className="flex gap-3 w-full">
+              <Link href="/login" className="flex-1" onClick={() => onOpenChange(false)}>
+                <Button className="w-full">立即登录</Button>
+              </Link>
+              <Link href="/register" className="flex-1" onClick={() => onOpenChange(false)}>
+                <Button variant="outline" className="w-full">注册账号</Button>
+              </Link>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
   const content = (
     <div className="flex flex-col items-center text-center py-8">
       <div className="h-20 w-20 rounded-full bg-secondary flex items-center justify-center mb-4">

@@ -272,41 +272,41 @@ export default function HomePage() {
                 <p className="text-sm text-muted-foreground">连接设备后查看活动记录</p>
               </CardContent>
             </Card>
-          ) : (
-            <div className="space-y-2">
-              {[
-                { 
-                  device: "智能手表", 
-                  action: scenario === "sync_failed" ? "同步失败" : "完成同步", 
-                  time: "5分钟前", 
-                  icon: "⌚",
-                  error: scenario === "sync_failed"
-                },
-                { 
-                  device: "无线耳机", 
-                  action: scenario === "low_battery" ? "电量不足 15%" : "固件已更新", 
-                  time: "1小时前", 
-                  icon: "🎧",
-                  error: scenario === "low_battery"
-                },
-              ].map((activity, index) => (
-                <Card key={index} className="border-0 shadow-sm">
-                  <CardContent className="p-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{activity.icon}</span>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">{activity.device}</p>
-                        <p className={`text-xs ${activity.error ? "text-destructive" : "text-muted-foreground"}`}>
-                          {activity.action}
-                        </p>
+            ) : (
+              <div className="space-y-2">
+                {[
+                  { 
+                    device: "智能手表", 
+                    action: scenario === "sync_failed" ? "同步失败" : "完成同步", 
+                    time: "5分钟前", 
+                    icon: "⌚",
+                    error: scenario === "sync_failed"
+                  },
+                  { 
+                    device: "无线耳机", 
+                    action: scenario === "low_battery" ? "电量不足 15%" : "固件已更新", 
+                    time: "1小时前", 
+                    icon: "🎧",
+                    error: scenario === "low_battery"
+                  },
+                ].map((activity, index) => (
+                  <Card key={index} className="border-0 shadow-sm">
+                    <CardContent className="p-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{activity.icon}</span>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-foreground">{activity.device}</p>
+                          <p className={`text-xs ${activity.error ? "text-destructive" : "text-muted-foreground"}`}>
+                            {activity.action}
+                          </p>
+                        </div>
+                        <span className="text-xs text-muted-foreground">{activity.time}</span>
                       </div>
-                      <span className="text-xs text-muted-foreground">{activity.time}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
         </section>
       </main>
 
