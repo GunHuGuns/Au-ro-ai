@@ -245,16 +245,18 @@ export default function HomePage() {
         <section>
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-foreground">最近活动</h2>
-            <button 
-              className="text-sm text-primary font-medium flex items-center gap-1"
-              onClick={() => {
-                if (!isLoggedIn) {
-                  setShowLoginPrompt(true)
-                }
-              }}
-            >
-              全部 <ChevronRight className="h-4 w-4" />
-            </button>
+            {isLoggedIn ? (
+              <Link href="/sports" className="text-sm text-primary font-medium flex items-center gap-1">
+                全部 <ChevronRight className="h-4 w-4" />
+              </Link>
+            ) : (
+              <button 
+                className="text-sm text-primary font-medium flex items-center gap-1"
+                onClick={() => setShowLoginPrompt(true)}
+              >
+                全部 <ChevronRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
           
           {scenario === "offline" ? (
