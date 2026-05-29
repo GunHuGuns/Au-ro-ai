@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Bell, Plus, ChevronRight, Wifi, WifiOff, AlertTriangle, Settings, BluetoothOff, BatteryLow, CloudOff } from "lucide-react"
+import { Bell, Plus, ChevronRight, Wifi, WifiOff, AlertTriangle, BluetoothOff, BatteryLow, CloudOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BottomNav } from "@/components/bottom-nav"
@@ -15,7 +15,6 @@ type ExceptionScenario = "normal" | "offline" | "bluetooth_off" | "no_devices" |
 
 export default function HomePage() {
   const [isScanning, setIsScanning] = useState(false)
-  const [showTestPanel, setShowTestPanel] = useState(false)
   const [scenario, setScenario] = useState<ExceptionScenario>("normal")
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const { isLoggedIn } = useAuth()
@@ -68,7 +67,7 @@ export default function HomePage() {
           statusText: "设备电量不足",
           showBanner: true,
           bannerType: "warning" as const,
-          bannerText: "Watch GT 5 Pro 电量仅剩 15%，请及时充电"
+          bannerText: "无线耳机电量仅剩 15%，请及时充电"
         }
       case "sync_failed":
         return {
@@ -108,15 +107,6 @@ export default function HomePage() {
             <p className="text-sm text-muted-foreground">{connectedCount} 个设备已连接</p>
           </div>
           <div className="flex items-center gap-1">
-            {/* 测试面板按钮 */}
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="rounded-full"
-              onClick={() => setShowTestPanel(!showTestPanel)}
-            >
-              <Settings className="h-5 w-5" />
-            </Button>
             <Link href="/add-device">
               <Button variant="ghost" size="icon" className="rounded-full">
                 <Plus className="h-5 w-5" />
@@ -151,33 +141,6 @@ export default function HomePage() {
               重试
             </Button>
           )}
-        </div>
-      )}
-
-      {/* 测试面板 */}
-      {showTestPanel && (
-        <div className="px-4 py-3 bg-slate-100 border-b border-slate-200">
-          <p className="text-xs font-medium text-slate-500 mb-2">异常场景测试面板</p>
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: "normal", label: "正常状态" },
-              { id: "offline", label: "网络断开" },
-              { id: "bluetooth_off", label: "蓝牙关闭" },
-              { id: "no_devices", label: "无设备" },
-              { id: "low_battery", label: "电量不足" },
-              { id: "sync_failed", label: "同步失败" },
-            ].map((item) => (
-              <Button
-                key={item.id}
-                size="sm"
-                variant={scenario === item.id ? "default" : "outline"}
-                className="text-xs"
-                onClick={() => setScenario(item.id as ExceptionScenario)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </div>
         </div>
       )}
 
@@ -272,41 +235,77 @@ export default function HomePage() {
                 <p className="text-sm text-muted-foreground">连接设备后查看活动记录</p>
               </CardContent>
             </Card>
-            ) : (
-              <div className="space-y-2">
-                {[
-                  { 
-                    device: "智能手表", 
-                    action: scenario === "sync_failed" ? "同步失败" : "完成同步", 
-                    time: "5分钟前", 
-                    icon: "⌚",
-                    error: scenario === "sync_failed"
-                  },
-                  { 
-                    device: "无线耳机", 
-                    action: scenario === "low_battery" ? "电量不足 15%" : "固件已更新", 
-                    time: "1小时前", 
-                    icon: "🎧",
-                    error: scenario === "low_battery"
-                  },
-                ].map((activity, index) => (
-                  <Card key={index} className="border-0 shadow-sm">
-                    <CardContent className="p-3">
-                      <div className="flex items-center gap-3">
-                        <span className="text-2xl">{activity.icon}</span>
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-foreground">{activity.device}</p>
-                          <p className={`text-xs ${activity.error ? "text-destructive" : "text-muted-foreground"}`}>
-                            {activity.action}
-                          </p>
-                        </div>
-                        <span className="text-xs text-muted-foreground">{activity.time}</span>
+          ) : (
+            <div className="space-y-2">
+              {[
+                { 
+                  device: "无线耳机", 
+                  action: scenario === "sync_failed" ? "同步失败" : "完成同步", 
+                  time: "5分钟前", 
+                  icon: "🎧",
+                  error: scenario === "sync_failed"
+                },
+                { 
+                  device: "无线耳机", 
+                  action: scenario === "low_battery" ? "电量不足 15%" : "固件已更新", 
+                  time: "1小时前", 
+                  icon: "🎧",
+                  error: scenario === "low_battery"
+                },
+              ].map((activity, index) => (
+                <Card key={index} className="border-0 shadow-sm">
+                  <CardContent className="p-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{activity.icon}</span>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-foreground">{activity.device}</p>
+                        <p className={`text-xs ${activity.error ? "text-destructive" : "text-muted-foreground"}`}>
+                          {activity.action}
+                        </p>
                       </div>
-                    </CardContent>
-                  </Card>
+                      <span className="text-xs text-muted-foreground">{activity.time}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 测试面板 - 展开放在底部 */}
+        <section>
+          <Card className="border-0 shadow-sm bg-slate-50">
+            <CardContent className="p-4">
+              <h3 className="text-sm font-medium text-slate-600 mb-3">异常场景测试面板</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "normal", label: "正常状态", desc: "所有功能正常" },
+                  { id: "offline", label: "网络断开", desc: "无网络连接" },
+                  { id: "bluetooth_off", label: "蓝牙关闭", desc: "蓝牙未开启" },
+                  { id: "no_devices", label: "无设备", desc: "无已连接设备" },
+                  { id: "low_battery", label: "电量不足", desc: "设备电量低" },
+                  { id: "sync_failed", label: "同步失败", desc: "数据同步异常" },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    className={`p-3 rounded-lg text-left transition-all ${
+                      scenario === item.id 
+                        ? "bg-primary text-white shadow-md" 
+                        : "bg-white border border-slate-200 hover:border-primary/50"
+                    }`}
+                    onClick={() => setScenario(item.id as ExceptionScenario)}
+                  >
+                    <p className={`text-xs font-medium ${scenario === item.id ? "text-white" : "text-slate-700"}`}>
+                      {item.label}
+                    </p>
+                    <p className={`text-xs mt-0.5 ${scenario === item.id ? "text-white/80" : "text-slate-400"}`}>
+                      {item.desc}
+                    </p>
+                  </button>
                 ))}
               </div>
-            )}
+            </CardContent>
+          </Card>
         </section>
       </main>
 
