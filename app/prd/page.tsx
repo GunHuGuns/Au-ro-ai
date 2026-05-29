@@ -161,7 +161,7 @@ const features = [
   {
     id: "8",
     name: "健康档案",
-    description: "用户健康信息管理，包含身体基本信息、健康状况记录。",
+    description: "用户健康信息管理，包含���体基本信息、健康状况记录。",
     screenshot: "/prd-screenshots/08-health.png",
     rules: [
       "BMI指数自动计算并显示健康等级",
@@ -264,6 +264,27 @@ const features = [
       "麦克风权限未授权：弹窗引导开启麦克风权限"
     ],
     flowSteps: ["进入翻译功能", "选择源语言和目标语言", "点击麦克风开始说话", "系统自动识别并翻译", "显示翻译结果并可朗读"]
+  },
+  {
+    id: "12.5",
+    name: "翻译时长充值",
+    description: "翻译服务时长管理和充值功能，支持查看剩余时长、套餐购买和多种支付方式。",
+    screenshot: "/prd-screenshots/12-translate.png",
+    rules: [
+      "每月赠送5小时免费翻译时长，每月1日自动重置",
+      "付费购买的时长永久有效，不会过期清零",
+      "优先消耗免费额度，免费额度用尽后消耗付费时长",
+      "套餐包括：1小时/5小时/10小时/20小时",
+      "支付方式支持：支付宝、微信支付、Apple Pay"
+    ],
+    exceptions: [
+      "未登录时充值：弹窗提示需要登录，引导用户登录后再充值",
+      "额度不足时使用翻译：显示\"时长已用尽\"提示，引导充值页面",
+      "支付失败：显示失败原因，提供重试按钮和切换支付方式选项",
+      "网络不可用：显示\"网络连接失败，请检查网络后重试\"",
+      "套餐价格变动：结算时提示\"价格已更新\"，显示最新价格"
+    ],
+    flowSteps: ["从翻译页面点击时长入口", "查看当前剩余时长", "选择充值套餐", "选择支付方式", "完成支付后时长到账"]
   },
   {
     id: "13",
@@ -406,7 +427,7 @@ const features = [
       "已连接应用显示最后同步时间和同步状态"
     ],
     exceptions: [
-      "授权失败：显示\"授权失败，请重试\"，提供重新授权按钮",
+      "授权失败：���示\"授权失败，请重试\"，提供重新授权按钮",
       "授权取消：返回连接列表，不显示错误信息",
       "应用未安装：提示\"请先安装XXX应用\"，提供应用商店跳转",
       "同步冲突：提示\"数据存在冲突\"，让用户选择以哪边数据为准",
@@ -447,7 +468,7 @@ export default function PRDPage() {
       // 标题
       children.push(
         new Paragraph({
-          text: "健康助手 PRD 产品需求文档",
+          text: "Auroai Link PRD 产品需求文档",
           heading: HeadingLevel.TITLE,
           alignment: AlignmentType.CENTER,
           spacing: { after: 400 }
@@ -687,7 +708,7 @@ export default function PRDPage() {
       })
 
       const blob = await Packer.toBlob(doc)
-      saveAs(blob, "健康助手PRD文档.docx")
+      saveAs(blob, "Auroai_Link_PRD文档.docx")
     } catch (error) {
       console.error("生成文档失败:", error)
       alert("生成文档失败，请重试")
@@ -705,7 +726,7 @@ export default function PRDPage() {
             <div className="flex items-center gap-3">
               <FileText className="w-8 h-8 text-blue-500" />
               <div>
-                <h1 className="text-xl font-bold">健康助手 PRD</h1>
+                <h1 className="text-xl font-bold">Auroai Link PRD</h1>
                 <p className="text-sm text-gray-500">产品需求文档 v2.0</p>
               </div>
             </div>
@@ -726,8 +747,8 @@ export default function PRDPage() {
           </CardHeader>
           <CardContent>
             <p className="text-gray-600 mb-4">
-              健康助手是一款智能设备管理应用，帮助用户连接和管理各类健康穿戴设备（智能手表、无线耳机、体脂秤、手环等），
-              提供设备控制、运动数据追踪、健康档案管理、内容发现、商城购物等功能。
+              Auroai Link 是一款智能设备管理应用，帮助用户连接和管理各类智能穿戴设备（智能手表、无线耳机、体脂秤、手环等），
+              提供设备控制、运动数据追踪、健康档案管理、内容发现、翻译充值、商城购物等功能。
             </p>
             <div className="grid grid-cols-3 gap-4 text-center">
               <div className="bg-blue-50 rounded-lg p-3">

@@ -414,7 +414,7 @@ export default function ProfilePage() {
 
         {/* Version */}
         <p className="text-center text-xs text-muted-foreground py-4">
-          健康助手 v2.1.0
+          Auroai Link v2.1.0
         </p>
       </main>
 

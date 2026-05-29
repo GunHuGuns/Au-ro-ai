@@ -80,10 +80,10 @@ export default function LoginPage() {
         {/* Logo & Title */}
         <div className="text-center mb-8">
           <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl text-white font-bold">H</span>
+            <span className="text-4xl text-white font-bold">A</span>
           </div>
-          <h1 className="text-2xl font-bold text-foreground">健康助手</h1>
-          <p className="text-muted-foreground mt-2">登录以同步您的健康数据</p>
+          <h1 className="text-2xl font-bold text-foreground">Auroai Link</h1>
+          <p className="text-muted-foreground mt-2">登录以同步您的设备数据</p>
         </div>
 
         {/* Login Method Tabs */}

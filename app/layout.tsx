@@ -2,14 +2,15 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/contexts/auth-context'
+import { TranslateProvider } from '@/contexts/translate-context'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: '健康助手',
-  description: '智能健康管理与设备控制',
+  title: 'Auroai Link',
+  description: '智能设备管理与健康数据中心',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -39,7 +40,9 @@ export default function RootLayout({
     <html lang="zh-CN" className="bg-background">
       <body className="font-sans antialiased max-w-md mx-auto">
         <AuthProvider>
-          {children}
+          <TranslateProvider>
+            {children}
+          </TranslateProvider>
         </AuthProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

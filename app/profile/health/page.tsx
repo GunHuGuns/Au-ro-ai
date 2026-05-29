@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { 
   ArrowLeft, 
@@ -15,7 +15,8 @@ import {
   AlertCircle,
   Check,
   Pencil,
-  X
+  X,
+  LogIn
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -27,6 +28,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog"
+import { useAuth } from "@/contexts/auth-context"
+import Link from "next/link"
 
 type HealthData = {
   height: number
@@ -43,6 +46,7 @@ const bloodTypes = ["A型", "B型", "AB型", "O型", "未知"]
 
 export default function HealthProfilePage() {
   const router = useRouter()
+  const { isLoggedIn, isLoading } = useAuth()
   const [healthData, setHealthData] = useState<HealthData>({
     height: 175,
     weight: 70,
@@ -88,6 +92,51 @@ export default function HealthProfilePage() {
   const displayValue = (field: keyof HealthData) => {
     const meta = fieldMeta[field]
     return meta.unit ? `${healthData[field]} ${meta.unit}` : String(healthData[field])
+  }
+
+  // 未登录时显示登录提示
+  if (!isLoading && !isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-background pb-6">
+        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg border-b border-border">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-lg font-semibold">健康档案</h1>
+          </div>
+        </header>
+        <main className="px-4 py-12">
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-8 text-center">
+              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <LogIn className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">需要登录</h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                健康档案包含您的个人健康信息，请登录后查看和管理
+              </p>
+              <div className="flex gap-3 justify-center">
+                <Link href="/login">
+                  <Button>立即登录</Button>
+                </Link>
+                <Button variant="outline" onClick={() => router.back()}>
+                  返回
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    )
   }
 
   return (

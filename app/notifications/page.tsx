@@ -71,7 +71,7 @@ const notifications = [
     id: "5",
     type: "system",
     title: "系统通知",
-    message: "健康助手已更新至最新版本 3.2.0，新增睡眠呼吸分析功能",
+    message: "Auroai Link 已更新至最新版本 3.2.0，新增睡眠呼吸分析功能",
     time: "昨天 10:00",
     read: true,
     icon: Info,

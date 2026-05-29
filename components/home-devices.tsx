@@ -120,32 +120,35 @@ const deviceCategories = [
   },
 ]
 
-export function ConnectedDeviceGrid() {
+export function ConnectedDeviceGrid({ lowBattery = false, offline = false }: { lowBattery?: boolean, offline?: boolean }) {
   return (
     <div className="grid grid-cols-2 gap-3">
       {connectedDevices.map((device) => (
-        <DeviceCard key={device.id} device={device} />
+        <DeviceCard key={device.id} device={device} lowBattery={lowBattery && device.type === "watch"} offline={offline} />
       ))}
     </div>
   )
 }
 
-function DeviceCard({ device }: { device: typeof connectedDevices[0] }) {
+function DeviceCard({ device, lowBattery = false, offline = false }: { device: typeof connectedDevices[0], lowBattery?: boolean, offline?: boolean }) {
   const [isOn, setIsOn] = useState(true)
   const Icon = device.icon
+  
+  const displayBattery = lowBattery ? 15 : device.battery
+  const displayStatus = offline ? "离线" : device.status
 
   return (
     <Link href={`/devices/${device.id}`}>
-      <Card className={`border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br ${device.color} min-h-[160px]`}>
+      <Card className={`border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br ${device.color} min-h-[160px] ${offline ? "opacity-60" : ""}`}>
         <CardContent className="p-4 flex flex-col h-full">
           {/* Header */}
           <div className="flex items-start justify-between mb-3">
             <div className={`p-2.5 rounded-2xl ${device.iconBg}`}>
               <Icon className={`h-6 w-6 ${device.iconColor}`} />
             </div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <div className={`flex items-center gap-1 text-xs ${lowBattery ? "text-destructive" : "text-muted-foreground"}`}>
               <Battery className="h-3 w-3" />
-              <span>{device.battery}%</span>
+              <span>{displayBattery}%</span>
             </div>
           </div>
 
@@ -153,9 +156,15 @@ function DeviceCard({ device }: { device: typeof connectedDevices[0] }) {
           <div className="flex-1">
             <h3 className="font-medium text-foreground text-sm leading-tight">{device.name}</h3>
             <div className="flex items-center gap-1 mt-1">
-              <Signal className="h-3 w-3 text-accent" />
-              <span className="text-xs text-accent">{device.status}</span>
+              <Signal className={`h-3 w-3 ${offline ? "text-muted-foreground" : "text-accent"}`} />
+              <span className={`text-xs ${offline ? "text-muted-foreground" : "text-accent"}`}>{displayStatus}</span>
             </div>
+            {lowBattery && (
+              <p className="text-xs text-destructive mt-1">电量不足，请充电</p>
+            )}
+            {offline && (
+              <p className="text-xs text-muted-foreground mt-1">无法获取设备数据</p>
+            )}
           </div>
 
           {/* Quick Info / Control */}

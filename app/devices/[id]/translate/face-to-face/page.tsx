@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { 
   ArrowLeft, 
   Languages,
@@ -12,17 +13,21 @@ import {
   Volume2,
   Copy,
   Check,
-  RotateCcw
+  RotateCcw,
+  Clock,
+  AlertCircle
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { BottomNav } from "@/components/bottom-nav"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useTranslate } from "@/contexts/translate-context"
+import { useAuth } from "@/contexts/auth-context"
+import { LoginPrompt } from "@/components/login-prompt"
 
 const languages = [
   { code: "zh", name: "中文", flag: "CN" },
@@ -37,6 +42,8 @@ const languages = [
 
 export default function FaceToFaceTranslatePage() {
   const router = useRouter()
+  const { getTotalRemainingMinutes, isQuotaExhausted, useMinutes } = useTranslate()
+  const { isLoggedIn } = useAuth()
   
   const [sourceLang, setSourceLang] = useState(languages[0])
   const [targetLang, setTargetLang] = useState(languages[1])
@@ -44,6 +51,18 @@ export default function FaceToFaceTranslatePage() {
   const [activeRole, setActiveRole] = useState<"me" | "them">("me")
   const [showLangDialog, setShowLangDialog] = useState<"source" | "target" | null>(null)
   const [copied, setCopied] = useState(false)
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
+  
+  const remainingMinutes = getTotalRemainingMinutes()
+  const quotaExhausted = isQuotaExhausted()
+
+  const formatMinutes = (minutes: number) => {
+    const hours = Math.floor(minutes / 60)
+    const mins = minutes % 60
+    if (hours > 0 && mins > 0) return `${hours}h${mins}m`
+    if (hours > 0) return `${hours}h`
+    return `${mins}m`
+  }
   
   const [conversations, setConversations] = useState<{
     id: number
@@ -75,9 +94,22 @@ export default function FaceToFaceTranslatePage() {
   }
 
   const handleRecord = () => {
+    // 检查是否登录
+    if (!isLoggedIn) {
+      setShowLoginPrompt(true)
+      return
+    }
+    
+    // 检查额度
+    if (quotaExhausted) {
+      router.push("/translate-recharge")
+      return
+    }
+
     if (isRecording) {
-      // 停止录音，模拟添加新对话
+      // 停止录音，模拟添加新对话并扣除1分钟
       setIsRecording(false)
+      useMinutes(1)
       const newConversation = {
         id: Date.now(),
         role: activeRole,
@@ -112,11 +144,35 @@ export default function FaceToFaceTranslatePage() {
             </Button>
             <h1 className="text-xl font-bold text-foreground">面对面翻译</h1>
           </div>
-          <Button variant="ghost" size="icon" className="rounded-full" onClick={clearHistory}>
-            <RotateCcw className="h-5 w-5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* 时长显示和充值入口 */}
+            <Link href="/translate-recharge">
+              <Button variant="outline" size="sm" className={`gap-1 ${remainingMinutes < 30 ? "text-amber-600 border-amber-300" : ""}`}>
+                <Clock className="h-4 w-4" />
+                <span>{formatMinutes(remainingMinutes)}</span>
+              </Button>
+            </Link>
+            <Button variant="ghost" size="icon" className="rounded-full" onClick={clearHistory}>
+              <RotateCcw className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
       </header>
+
+      {/* 额度不足提示 */}
+      {remainingMinutes < 30 && (
+        <div className="px-4 py-2 bg-amber-50 border-b border-amber-200">
+          <Link href="/translate-recharge" className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-amber-800">
+              <AlertCircle className="h-4 w-4" />
+              <span className="text-sm">
+                {quotaExhausted ? "翻译时长已用尽" : `剩余时长不足，仅剩 ${formatMinutes(remainingMinutes)}`}
+              </span>
+            </div>
+            <span className="text-sm text-amber-600 font-medium">去充值</span>
+          </Link>
+        </div>
+      )}
 
       {/* Language Selector */}
       <div className="px-4 py-3 bg-card border-b border-border">
@@ -228,7 +284,7 @@ export default function FaceToFaceTranslatePage() {
       </div>
 
       {/* Recording Controls */}
-      <div className="sticky bottom-0 bg-background border-t border-border p-4 pb-24">
+      <div className="sticky bottom-0 bg-background border-t border-border p-4">
         <div className="flex items-center justify-center gap-6">
           {/* Role Selector - Me */}
           <button
@@ -248,10 +304,13 @@ export default function FaceToFaceTranslatePage() {
           {/* Record Button */}
           <button
             onClick={handleRecord}
+            disabled={quotaExhausted && !isRecording}
             className={`p-6 rounded-full transition-all ${
               isRecording 
                 ? "bg-destructive text-destructive-foreground animate-pulse scale-110" 
-                : "bg-primary text-primary-foreground hover:scale-105"
+                : quotaExhausted
+                  ? "bg-muted text-muted-foreground cursor-not-allowed"
+                  : "bg-primary text-primary-foreground hover:scale-105"
             }`}
           >
             {isRecording ? (
@@ -322,6 +381,14 @@ export default function FaceToFaceTranslatePage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* 登录提示 */}
+      <LoginPrompt 
+        open={showLoginPrompt} 
+        onOpenChange={setShowLoginPrompt}
+        title="翻译功能需要登录"
+        description="登录后可使用翻译功能，并同步翻译历史"
+      />
     </div>
   )
 }
