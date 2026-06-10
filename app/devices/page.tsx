@@ -5,7 +5,7 @@ import { ArrowLeft, Plus, Bluetooth, BluetoothOff, Search, RefreshCw, Settings, 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BottomNav } from "@/components/bottom-nav"
-import { DeviceList, AddDeviceButton } from "@/components/device-cards"
+import { DeviceList } from "@/components/device-cards"
 import Link from "next/link"
 
 type ScenarioType = "normal" | "bluetooth-off" | "no-devices" | "reconnecting"
@@ -59,20 +59,13 @@ export default function DevicesPage() {
         {/* Normal State */}
         {scenario === "normal" && (
           <>
-            {/* Connected Status */}
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-accent/10">
-              <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-              <span className="text-sm text-accent font-medium">蓝牙已开启，正在扫描设备</span>
-            </div>
-
             {/* Device Categories */}
             <section>
               <h2 className="font-semibold text-foreground mb-3">设备分类</h2>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 {[
-                  { icon: "⌚", label: "手表", count: 1 },
                   { icon: "🎧", label: "耳机", count: 1 },
-                  { icon: "⚖️", label: "体脂秤", count: 0 },
+                  { icon: "⌚", label: "手表", count: 1 },
                   { icon: "📱", label: "手环", count: 0 },
                 ].map((category) => (
                   <button
@@ -98,11 +91,6 @@ export default function DevicesPage() {
                 <span className="text-sm text-muted-foreground">2 台设备</span>
               </div>
               <DeviceList />
-            </section>
-
-            {/* Add Device */}
-            <section className="pt-2">
-              <AddDeviceButton />
             </section>
           </>
         )}
@@ -159,7 +147,7 @@ function NoDevicesState() {
         <div className="mt-6 w-full">
           <p className="text-sm text-muted-foreground mb-3">支持的设备类型</p>
           <div className="flex justify-center gap-4">
-            {["⌚ 手表", "🎧 耳机", "⚖️ 体脂秤", "💪 手环"].map((item) => (
+            {["🎧 耳机", "⌚ 手表", "💪 手环"].map((item) => (
               <span key={item} className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
                 {item}
               </span>
@@ -183,7 +171,7 @@ function ReconnectingState({ onCancel }: { onCancel: () => void }) {
               <RefreshCw className="h-5 w-5 text-amber-500 animate-spin" />
             </div>
             <div className="flex-1">
-              <p className="font-medium text-foreground">正在重新连接设备...</p>
+              <p className="font-medium text-foreground">���在重新连接设备...</p>
               <p className="text-sm text-muted-foreground">请确保设备在附近并已开启</p>
             </div>
             <Button variant="ghost" size="sm" onClick={onCancel}>

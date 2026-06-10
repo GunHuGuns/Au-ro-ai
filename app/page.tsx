@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Bell, Plus, ChevronRight, Wifi, WifiOff, AlertTriangle, BluetoothOff, BatteryLow, CloudOff } from "lucide-react"
+import { Bell, Plus, ChevronRight, AlertTriangle, CloudOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BottomNav } from "@/components/bottom-nav"
@@ -14,7 +14,6 @@ import { LoginPrompt } from "@/components/login-prompt"
 type ExceptionScenario = "normal" | "offline" | "bluetooth_off" | "no_devices" | "low_battery" | "sync_failed"
 
 export default function HomePage() {
-  const [isScanning, setIsScanning] = useState(false)
   const [scenario, setScenario] = useState<ExceptionScenario>("normal")
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const { isLoggedIn } = useAuth()
@@ -22,71 +21,35 @@ export default function HomePage() {
   // 根据场景设置连接数
   const connectedCount = scenario === "no_devices" ? 0 : 2
 
-  // 获取场景状态
+  // 获取场景横幅状态
   const getScenarioConfig = () => {
     switch (scenario) {
       case "offline":
         return {
-          networkStatus: "离线",
-          networkIcon: WifiOff,
-          networkColor: "text-destructive",
-          networkBg: "bg-destructive/10",
-          statusText: "网络已断开，显示缓存数据",
           showBanner: true,
           bannerType: "error" as const,
           bannerText: "网络连接已断开，部分功能不可用"
         }
       case "bluetooth_off":
         return {
-          networkStatus: "蓝牙关闭",
-          networkIcon: BluetoothOff,
-          networkColor: "text-amber-600",
-          networkBg: "bg-amber-500/10",
-          statusText: "蓝牙已关闭，无法同步设备",
           showBanner: true,
           bannerType: "warning" as const,
           bannerText: "蓝牙已关闭，点击开启以连接设备"
         }
-      case "no_devices":
-        return {
-          networkStatus: "良好",
-          networkIcon: Wifi,
-          networkColor: "text-accent",
-          networkBg: "bg-accent/10",
-          statusText: "暂无已连接设备",
-          showBanner: false,
-          bannerType: "info" as const,
-          bannerText: ""
-        }
       case "low_battery":
         return {
-          networkStatus: "良好",
-          networkIcon: BatteryLow,
-          networkColor: "text-amber-600",
-          networkBg: "bg-amber-500/10",
-          statusText: "设备电量不足",
           showBanner: true,
           bannerType: "warning" as const,
           bannerText: "无线耳机电量仅剩 15%，请及时充电"
         }
       case "sync_failed":
         return {
-          networkStatus: "同步失败",
-          networkIcon: CloudOff,
-          networkColor: "text-destructive",
-          networkBg: "bg-destructive/10",
-          statusText: "数据同步失败",
           showBanner: true,
           bannerType: "error" as const,
           bannerText: "数据同步失败，请检查网络后重试"
         }
       default:
         return {
-          networkStatus: "良好",
-          networkIcon: Wifi,
-          networkColor: "text-accent",
-          networkBg: "bg-accent/10",
-          statusText: "所有设备运行正常",
           showBanner: false,
           bannerType: "info" as const,
           bannerText: ""
@@ -95,7 +58,6 @@ export default function HomePage() {
   }
 
   const config = getScenarioConfig()
-  const NetworkIcon = config.networkIcon
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -146,37 +108,6 @@ export default function HomePage() {
 
       {/* Main Content */}
       <main className="px-4 py-2 space-y-6">
-        {/* Quick Status Bar */}
-        <Card className={`border-0 shadow-sm ${
-          scenario === "normal" 
-            ? "bg-gradient-to-r from-primary/5 to-accent/5" 
-            : config.networkBg
-        }`}>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-full ${config.networkBg}`}>
-                  <NetworkIcon className={`h-5 w-5 ${config.networkColor}`} />
-                </div>
-                <div>
-                  <p className={`font-medium ${scenario !== "normal" ? config.networkColor : "text-foreground"}`}>
-                    网络状态{config.networkStatus}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{config.statusText}</p>
-                </div>
-              </div>
-              <Button 
-                variant="secondary" 
-                size="sm"
-                onClick={() => setIsScanning(true)}
-                disabled={isScanning || scenario === "offline" || scenario === "bluetooth_off"}
-              >
-                {isScanning ? "扫描中..." : "扫描设备"}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Connected Devices Grid */}
         <section>
           <div className="flex items-center justify-between mb-3">

@@ -6,7 +6,6 @@ import { Switch } from "@/components/ui/switch"
 import { 
   Watch, 
   Headphones, 
-  Scale, 
   Smartphone,
   Battery,
   Volume2,
@@ -86,10 +85,10 @@ const deviceCategories = [
     id: "health",
     name: "健康设备",
     icon: Heart,
-    count: 6,
+    count: 5,
     color: "bg-rose-500/10",
     iconColor: "text-rose-600",
-    items: ["体脂秤", "血压计", "血糖仪", "体温计"],
+    items: ["血压计", "血糖仪", "体温计"],
   },
   {
     id: "sports",
