@@ -26,7 +26,7 @@ export default function HealthGoalsPage() {
     calories: 500,
     sleep: 8,
     water: 8,
-    exercise: 5,
+    exercise: 60,
     heartRateAlert: 120,
   })
 
@@ -82,12 +82,12 @@ export default function HealthGoalsPage() {
     { 
       id: "exercise", 
       icon: Activity, 
-      label: "每周运动", 
+      label: "每日运动时长", 
       value: goals.exercise, 
-      unit: "次",
-      min: 1,
-      max: 7,
-      step: 1,
+      unit: "分钟",
+      min: 15,
+      max: 180,
+      step: 15,
       color: "text-purple-500",
       bg: "bg-purple-500/10"
     },
