@@ -33,8 +33,6 @@ import {
   Sliders,
   Clock,
   Grid3X3,
-  Wallet,
-  CreditCard,
   Timer,
   X,
   Check
@@ -136,6 +134,59 @@ export default function DeviceDetailPage() {
   const [sleepTracking, setSleepTracking] = useState(true)
   const [vibration, setVibration] = useState(true)
   const [activeTab, setActiveTab] = useState<"overview" | "sports" | "health">("overview")
+
+  // 查找手表状态
+  const [findingWatch, setFindingWatch] = useState(false)
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const beepIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  // 在手表端播放一声提示音
+  const playBeep = () => {
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        audioCtxRef.current = new AudioCtx()
+      }
+      const ctx = audioCtxRef.current
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = "sine"
+      osc.frequency.setValueAtTime(880, ctx.currentTime)
+      osc.frequency.setValueAtTime(1320, ctx.currentTime + 0.15)
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start()
+      osc.stop(ctx.currentTime + 0.4)
+    } catch {
+      // 忽略音频播放错误
+    }
+  }
+
+  // 开始/停止查找手表（持续在手表端播放声音）
+  const toggleFindWatch = () => {
+    if (findingWatch) {
+      // 停止
+      if (beepIntervalRef.current) clearInterval(beepIntervalRef.current)
+      beepIntervalRef.current = null
+      setFindingWatch(false)
+    } else {
+      // 开始持续播放
+      setFindingWatch(true)
+      playBeep()
+      beepIntervalRef.current = setInterval(playBeep, 800)
+    }
+  }
+
+  // 组件卸载时清理声音
+  useEffect(() => {
+    return () => {
+      if (beepIntervalRef.current) clearInterval(beepIntervalRef.current)
+      if (audioCtxRef.current) audioCtxRef.current.close()
+    }
+  }, [])
   
   // 耳机相关状态
   const [gameMode, setGameMode] = useState(false)
@@ -323,8 +374,18 @@ export default function DeviceDetailPage() {
                 <section>
                   <h3 className="font-semibold text-foreground mb-3">快捷控制</h3>
                   <div className="grid grid-cols-4 gap-3">
+                    <button
+                      onClick={toggleFindWatch}
+                      className={`flex flex-col items-center gap-2 p-3 rounded-2xl transition-colors ${
+                        findingWatch
+                          ? "bg-primary text-primary-foreground animate-pulse"
+                          : "bg-card text-card-foreground hover:bg-secondary"
+                      }`}
+                    >
+                      <Bell className="h-5 w-5" />
+                      <span className="text-xs">{findingWatch ? "响铃中" : "查找手表"}</span>
+                    </button>
                     {[
-                      { icon: Bell, label: "查找手机", active: false },
                       { icon: Music, label: "音乐控制", active: true },
                       { icon: Phone, label: "来电提醒", active: true },
                       { icon: Vibrate, label: "勿扰模式", active: false },
@@ -342,6 +403,11 @@ export default function DeviceDetailPage() {
                       </button>
                     ))}
                   </div>
+                  {findingWatch && (
+                    <p className="text-xs text-primary mt-2 text-center">
+                      正在手表端播放声音，听到后请点击「响铃中」停止
+                    </p>
+                  )}
                 </section>
 
                 {/* Watch Features */}
@@ -370,32 +436,6 @@ export default function DeviceDetailPage() {
                           <div>
                             <p className="font-medium text-card-foreground">应用管理</p>
                             <p className="text-xs text-muted-foreground">安装与卸载</p>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </Link>
-                    <Link href={`/devices/${deviceId}/payment`}>
-                      <Card className="border-0 shadow-sm hover:shadow-md transition-all h-full">
-                        <CardContent className="p-4 flex items-center gap-3">
-                          <div className="p-2.5 rounded-xl bg-green-500/10">
-                            <Wallet className="h-5 w-5 text-green-600" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-card-foreground">钱包支付</p>
-                            <p className="text-xs text-muted-foreground">NFC支付</p>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </Link>
-                    <Link href={`/devices/${deviceId}/cards`}>
-                      <Card className="border-0 shadow-sm hover:shadow-md transition-all h-full">
-                        <CardContent className="p-4 flex items-center gap-3">
-                          <div className="p-2.5 rounded-xl bg-orange-500/10">
-                            <CreditCard className="h-5 w-5 text-orange-600" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-card-foreground">卡片管理</p>
-                            <p className="text-xs text-muted-foreground">门禁/交通卡</p>
                           </div>
                         </CardContent>
                       </Card>
@@ -699,18 +739,6 @@ export default function DeviceDetailPage() {
                       </div>
                       <Switch checked={vibration} onCheckedChange={setVibration} />
                     </div>
-                    <Link 
-                      href={`/devices/${deviceId}/settings`}
-                      className="w-full flex items-center justify-between p-4 hover:bg-secondary/50 transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-secondary">
-                          <Settings className="h-4 w-4 text-secondary-foreground" />
-                        </div>
-                        <p className="font-medium text-card-foreground">高级设置</p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                    </Link>
                   </CardContent>
                 </Card>
               </section>
