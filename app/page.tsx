@@ -1,22 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import { Bell, Plus, ChevronRight, AlertTriangle, CloudOff } from "lucide-react"
+import { Bell, Plus, ChevronRight, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BottomNav } from "@/components/bottom-nav"
 import { ConnectedDeviceGrid } from "@/components/home-devices"
 import Link from "next/link"
-import { useAuth } from "@/contexts/auth-context"
-import { LoginPrompt } from "@/components/login-prompt"
 
 // 异常场景类型
 type ExceptionScenario = "normal" | "offline" | "bluetooth_off" | "no_devices" | "low_battery" | "sync_failed"
 
 export default function HomePage() {
   const [scenario, setScenario] = useState<ExceptionScenario>("normal")
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
-  const { isLoggedIn } = useAuth()
   
   // 根据场景设置连接数
   const connectedCount = scenario === "no_devices" ? 0 : 2
@@ -135,74 +131,6 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Recent Activity */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-foreground">最近活动</h2>
-            {isLoggedIn ? (
-              <Link href="/sports" className="text-sm text-primary font-medium flex items-center gap-1">
-                全部 <ChevronRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <button 
-                className="text-sm text-primary font-medium flex items-center gap-1"
-                onClick={() => setShowLoginPrompt(true)}
-              >
-                全部 <ChevronRight className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-          
-          {scenario === "offline" ? (
-            <Card className="border-0 shadow-sm">
-              <CardContent className="p-4 text-center">
-                <CloudOff className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">网络不可用，无法加载活动记录</p>
-              </CardContent>
-            </Card>
-          ) : scenario === "no_devices" ? (
-            <Card className="border-0 shadow-sm">
-              <CardContent className="p-4 text-center">
-                <p className="text-sm text-muted-foreground">连接设备后查看活动记录</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-2">
-              {[
-                { 
-                  device: "无线耳机", 
-                  action: scenario === "sync_failed" ? "同步失败" : "完成同步", 
-                  time: "5分钟前", 
-                  icon: "🎧",
-                  error: scenario === "sync_failed"
-                },
-                { 
-                  device: "无线耳机", 
-                  action: scenario === "low_battery" ? "电量不足 15%" : "固件已更新", 
-                  time: "1小时前", 
-                  icon: "🎧",
-                  error: scenario === "low_battery"
-                },
-              ].map((activity, index) => (
-                <Card key={index} className="border-0 shadow-sm">
-                  <CardContent className="p-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{activity.icon}</span>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">{activity.device}</p>
-                        <p className={`text-xs ${activity.error ? "text-destructive" : "text-muted-foreground"}`}>
-                          {activity.action}
-                        </p>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{activity.time}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
-
         {/* 测试面板 - 展开放在底部 */}
         <section>
           <Card className="border-0 shadow-sm bg-slate-50">
@@ -241,14 +169,6 @@ export default function HomePage() {
       </main>
 
       <BottomNav />
-
-      {/* 登录提示 */}
-      <LoginPrompt 
-        open={showLoginPrompt} 
-        onOpenChange={setShowLoginPrompt}
-        title="查看更多活动需要登录"
-        description="登录后可查看完整的活动历史记录"
-      />
     </div>
   )
 }
