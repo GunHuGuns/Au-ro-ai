@@ -1,14 +1,10 @@
 "use client"
 
 import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { 
   Watch, 
   Headphones, 
-  Scale, 
-  Smartphone,
   Battery,
-  Bluetooth,
   ChevronRight,
   Signal,
   Plus
@@ -18,7 +14,7 @@ import Link from "next/link"
 interface Device {
   id: string
   name: string
-  type: "watch" | "earbuds" | "scale" | "band"
+  type: "watch" | "earbuds" | "band"
   model: string
   battery: number
   connected: boolean
@@ -44,16 +40,6 @@ const devices: Device[] = [
     battery: 45,
     connected: true,
     icon: Headphones,
-  },
-  {
-    id: "3",
-    name: "智能体脂秤",
-    type: "scale",
-    model: "Body Scale 3",
-    battery: 92,
-    connected: false,
-    lastSync: "2小时前",
-    icon: Scale,
   },
 ]
 
@@ -169,14 +155,5 @@ export function DeviceList() {
         </Link>
       ))}
     </div>
-  )
-}
-
-export function AddDeviceButton() {
-  return (
-    <Button className="w-full gap-2" variant="outline">
-      <Plus className="h-4 w-4" />
-      添加新设备
-    </Button>
   )
 }
