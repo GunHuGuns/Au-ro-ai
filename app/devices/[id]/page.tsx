@@ -99,12 +99,13 @@ const sportTypes = [
 ]
 
 // 今日健康数据
-const healthData = {
-  steps: { value: 8432, goal: 10000, unit: "步" },
-  calories: { value: 420, goal: 500, unit: "千卡" },
-  heartRate: { value: 72, unit: "bpm", status: "正常" },
-  sleep: { value: 7.5, unit: "小时", quality: "良好" },
-}
+  const healthData = {
+    steps: { value: 8432, goal: 10000, unit: "步" },
+    calories: { value: 420, goal: 500, unit: "千卡" },
+    duration: { value: 65, goal: 90, unit: "分钟" },
+    heartRate: { value: 72, unit: "bpm", status: "正常" },
+    sleep: { value: 7.5, unit: "小时", quality: "良好" },
+  }
 
 // 运动记录
 const recentWorkouts = [
@@ -811,6 +812,24 @@ export default function DeviceDetailPage() {
                     <p className="text-xs text-muted-foreground mt-1">目标 {healthData.calories.goal} 千卡</p>
                   </CardContent>
                 </Card>
+                <Card className="border-0 shadow-sm">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="p-2 rounded-xl bg-blue-500/10">
+                        <Timer className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <span className="text-sm text-muted-foreground">运动时长</span>
+                    </div>
+                    <p className="text-2xl font-bold text-foreground">{healthData.duration.value}<span className="text-base font-medium text-muted-foreground ml-1">分钟</span></p>
+                    <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-blue-500 rounded-full"
+                        style={{ width: `${Math.min((healthData.duration.value / healthData.duration.goal) * 100, 100)}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">目标 {healthData.duration.goal} 分钟</p>
+                  </CardContent>
+                </Card>
               </div>
             </section>
 
@@ -994,7 +1013,7 @@ export default function DeviceDetailPage() {
       <Dialog open={showSleepTimerDialog} onOpenChange={setShowSleepTimerDialog}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>定时停止播放</DialogTitle>
+            <DialogTitle>定时停���播放</DialogTitle>
           </DialogHeader>
           <div className="py-2 space-y-5">
             {/* Mode Toggle */}
